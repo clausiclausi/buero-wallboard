@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.53.0",
+  "date": "2026-11-30",
+  "changes": [
+   "Neu: Adventskalender „Geschenke-Regal“ mit 24 Päckchen. Steht ab dem 1. Advent bis zum 26. Dezember an der Stelle des Monatskalenders (einstellbar unter Einstellungen → Adventskalender und Silvester).",
+   "Türchen öffnen sich nur per Antippen, und nur heute und vergangene Tage. Geöffnet bleibt offen, der Tipp ist jederzeit wieder lesbar. Das heutige Päckchen leuchtet golden.",
+   "Schummelschutz: Ob ein Türchen auf darf, entscheidet die echte Uhrzeit aus dem Internet, nicht die Uhr des PCs.",
+   "Hinter den Türchen: Tastenkürzel, Sicherheits-Tipps, Lernhappen, Witz und Rätsel (mit „Lösung zeigen“). Keine Personendaten.",
+   "Kleiner Adventskranz im Kalender: jeden Adventssonntag brennt eine Kerze mehr.",
+   "Weihnachtsschlitten fliegt im Advent zur vollen Stunde über das Board.",
+   "Silvester: Feuerwerk zur vollen Stunde und um Mitternacht mit Countdown, vom 1. bis 6. Januar Neujahrsgruß um 9 und 12 Uhr.",
+   "Das AOK-Männchen trägt im Advent jeden Tag ein anderes Kostüm: Nikolausmütze, Rentiergeweih oder Wichtelmütze."
+  ]
+ },
+ {
   "version": "1.52.0",
   "date": "2026-11-18",
   "changes": [

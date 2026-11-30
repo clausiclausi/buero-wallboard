@@ -323,6 +323,18 @@ function sanitizeSettings(b) {
       noCards: Array.isArray(n.noCards) ? [...new Set(n.noCards.map(String).filter(k => /^[a-z]{1,12}$/.test(k)))].slice(0, 20) : [],
     };
   }
+  // 1.53: Adventskalender. Geöffnet werden darf nur bis zum echten heutigen Tag (Internetzeit, nicht die PC-Uhr)
+  if (b.advent && typeof b.advent === 'object') {
+    const a = b.advent, prev = db.settings.advent || {}, ad = adventDay();
+    const was = prev.y === ad.y && Array.isArray(prev.opened) ? prev.opened : [];
+    const want = Array.isArray(a.opened) ? a.opened.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 24) : was;
+    s.advent = {
+      mode: oneOf(a.mode, ['auto', 'an', 'aus'], 'auto'),
+      place: oneOf(a.place, ['month', 'todo', 'cal', 'notes'], 'month'),
+      sleigh: a.sleigh !== false, nye: a.nye !== false,
+      y: ad.y, opened: [...new Set(want.filter(n => n <= ad.day || was.includes(n)))].sort((x, z) => x - z),
+    };
+  }
   if (b.radar && typeof b.radar === 'object') s.radar = { zoom: oneOf(+b.radar.zoom, [1, 1.5, 2, 3, 4, 6, 8, 12, 16], 1), play: b.radar.play !== false };
   if ('route' in b) {
     const r = b.route;
@@ -371,7 +383,7 @@ function boardView() {
     people: db.people, absences: db.absences, notes: db.notes, todos: db.todos, extras: extras.view(), election: election.view(),
     version: VERSION, changelog: CHANGELOG, lastUpdate: readJson(path.join(DATA, 'last-update.json'), null), display: display.view(),
     update: { available: update.available, notes: update.notes, changes: update.changes, error: update.error, checked: update.checked, busy: update.busy },
-    scanTool,
+    scanTool, advent: adventDay(),
   };
 }
 // Den Rückscan-Schlüssel nicht an Board und Handy schicken, nur ob einer gesetzt ist
@@ -425,6 +437,41 @@ function login(req, res, body) {
   res.setHeader('Set-Cookie', `wb=${t}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`);
   send(res, 200, { ok: true });
 }
+
+/* ---------- Echte Uhrzeit fürs Türchen-Öffnen (Schummelschutz, 1.53) ----------
+   Die Zeit kommt aus dem Date-Kopf einer Internet-Antwort und läuft danach mit der monotonen Uhr weiter,
+   die sich durch Umstellen der PC-Uhr nicht ändert. Ohne Internet gilt der zuletzt sicher bekannte Tag. */
+const monoMs = () => Number(process.hrtime.bigint() / 1000000n);
+let netTime = null;
+async function syncNetTime() {
+  for (const u of ['https://raw.githubusercontent.com/', 'https://www.dwd.de/', 'https://www.google.com/']) {
+    try {
+      const r = await fetch(u, { method: 'HEAD', headers: { 'User-Agent': 'Buero-Wallboard/1.0' }, signal: AbortSignal.timeout(8000) });
+      const t = Date.parse(r.headers.get('date') || '');
+      if (Number.isFinite(t)) { netTime = { t, at: monoMs() }; return true; }
+    } catch {}
+  }
+  return false;
+}
+function berlinParts(ms) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  return { y: +p.year, m: +p.month, d: +p.day };
+}
+// Bis zu welchem Türchen darf heute geöffnet werden (0 = noch keins)
+function adventDay() {
+  if (netTime) {
+    const { y, m, d } = berlinParts(netTime.t + monoMs() - netTime.at);
+    const day = m === 12 ? Math.min(24, d) : 0, mx = db.adventMax || {};
+    if (mx.y !== y || mx.day !== day) { db.adventMax = { y, day }; save(); }
+    return { y, day, sure: true };
+  }
+  const mx = db.adventMax || {}, y = new Date().getFullYear();
+  return mx.y === y ? { y, day: mx.day || 0, sure: false } : { y, day: 0, sure: false };
+}
+syncNetTime().then(() => broadcast());
+setInterval(syncNetTime, 30 * 60000);
+let lastAdventDay = -1;
+setInterval(() => { const a = adventDay(); if (a.day !== lastAdventDay) { lastAdventDay = a.day; broadcast(); } }, 60000);
 
 /* ---------- Live-Aktualisierung (Server-Sent Events) ---------- */
 const clients = new Set();
