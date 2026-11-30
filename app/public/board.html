@@ -1323,6 +1323,7 @@ html[data-skin="fluid"] .clock.tick { animation: fluid-tick .8s var(--ease); }
       <div class="vac-list" id="vacList"></div>
       <div class="month-foot" id="monthFoot"></div>
     </section>
+    <section class="card advent off" id="adventCard" data-name="Adventskalender" aria-label="Adventskalender"></section>
 
     <section class="card incident" id="incCard" data-k="incident" data-name="Störungen">
       <h3>Störungen</h3>
@@ -1385,6 +1386,7 @@ html[data-skin="fluid"] .clock.tick { animation: fluid-tick .8s var(--ease); }
 <script src="/static/mascot.js"></script>
 <script src="/static/snow.js"></script>
 <script src="/static/xmas.js"></script>
+<script src="/static/advent.js"></script>
 <script src="/static/knock.js"></script>
 <script src="/static/qrcode.js"></script>
 <script>
@@ -1590,7 +1592,48 @@ html[data-skin="fluid"] .clock.tick { animation: fluid-tick .8s var(--ease); }
     const z = Math.max(.7, Math.min(1.35, Math.min(a[2] / b[0], a[3] / b[1]) ** .5));
     el.style.setProperty('--z', z.toFixed(3));
   }
-  function applyLayout(L = layout()) { tiles().forEach(el => { placeTile(el, L[el.dataset.k]); el.classList.toggle('off', (L.hidden || []).includes(el.dataset.k)); }); applyWahl(L); }
+  function applyLayout(L = layout()) { tiles().forEach(el => { placeTile(el, L[el.dataset.k]); el.classList.toggle('off', (L.hidden || []).includes(el.dataset.k)); }); applyWahl(L); applyAdvent(L); }
+  /* ---------- Adventskalender (1.53): nimmt im Advent den Platz einer Kachel ein (Standard: Monatskalender) ---------- */
+  const adventCfg = () => Object.assign({ mode: 'auto', place: 'month', sleigh: true, nye: true }, settings().advent || {});
+  function applyAdvent(L) {
+    const el = $('#adventCard'); if (!el) return;
+    const cfg = adventCfg();
+    const card = k => stage.querySelector(`main > .card[data-k="${k}"]`);
+    const k = window.WBAdvent && WBAdvent.active(cfg) ? [cfg.place, 'month', 'cal', 'todo', 'notes'].find(x => x && fits(L[x]) && card(x) && !card(x).classList.contains('off')) : null;
+    el.classList.toggle('off', !k);
+    if (!k) return;
+    const a = L[k];
+    card(k).classList.add('off');
+    el.style.gridArea = `${a[1]} / ${a[0]} / span ${a[3]} / span ${a[2]}`;
+    el.style.setProperty('--z', Math.max(.7, Math.min(1.35, Math.min(a[2] / 3, a[3] / 3) ** .5)).toFixed(3));
+    const r = a[2] / a[3], [cols, rows] = r >= 1.6 ? [8, 3] : r <= .75 ? [4, 6] : [6, 4];
+    WBAdvent.renderTile(el, { cfg, host: $('#overlayHost'), cols, rows, today: S.advent?.day || 0, onOpen: d => setTimeout(() => {
+      const c = adventCfg(), y = new Date().getFullYear(), o = c.y === y && Array.isArray(c.opened) ? c.opened : [];
+      setSettings({ advent: { ...c, y, opened: [...new Set([...o, d])].sort((x, z) => x - z) } });
+    }, 700) });
+  }
+  // Schlitten, Silvester-Feuerwerk und Tageswechsel (neues Türchen) im Blick behalten
+  const advDone = new Set(); let advDay = new Date().toDateString();
+  function advCountdown(n) {
+    const el = document.createElement('div'); el.className = 'adv-fw';
+    const t = document.createElement('div'); t.className = 'txt'; el.append(t); stage.append(el);
+    const tick = () => { t.textContent = n > 0 ? String(n) : ''; if (n-- <= 0) el.remove(); else setTimeout(tick, 1000); };
+    tick();
+  }
+  setInterval(() => {
+    if (!window.WBAdvent || !booted) return;
+    const d = new Date();
+    if (d.toDateString() !== advDay) { advDay = d.toDateString(); applyLayout(); }
+    const sleeping = document.documentElement.classList.contains('sleeping');
+    for (const e of WBAdvent.due(adventCfg(), d)) {
+      if (advDone.has(e.slot)) continue;
+      advDone.add(e.slot);
+      if (sleeping && e.k === 'sleigh') continue;
+      if (e.k === 'sleigh') WBAdvent.sleigh(stage);
+      else if (e.k === 'count') advCountdown(e.n);
+      else WBAdvent.fireworks(stage, { text: e.text, sub: e.sub, secs: e.secs, low: document.documentElement.classList.contains('lowfx') });
+    }
+  }, 2000);
   // Wahl-Modus: Das Wahl-Feld nimmt den Platz von Nachrichten, To-Do und Kalender ein (größte freie Fläche daraus)
   const wahlOn = () => { const p = curPreset(); return p ? !!p.election : !!settings().election; };
   // US-Wahl als eigene Kachel in der Anordnung (eingeblendet wie jede andere Kachel)
@@ -3683,6 +3726,16 @@ html[data-skin="fluid"] .clock.tick { animation: fluid-tick .8s var(--ease); }
         <div class="row" style="margin-top:12px"><button class="btn" id="sXmEdit">Deko anordnen …</button></div>
         <p class="hint" style="margin-top:8px">Tannenbäume in 4 Schmuck-Designs, Stern, Geschenke, Adventskranz (zündet jeden Adventssonntag eine Kerze mehr an), Schneemann, Kugeln und mehr: hinzufügen, mit dem Finger verschieben, größer oder kleiner machen.</p>
       </div>
+      <div><h4>Adventskalender und Silvester</h4>
+        <label class="field">Adventskalender zeigen <select id="sAdvMode">${[['auto', 'vom 1. Advent bis 26. Dezember'], ['an', 'immer'], ['aus', 'aus']].map(([v, l]) => `<option value="${v}" ${adventCfg().mode === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="field">Statt welcher Kachel <select id="sAdvPlace">${[['month', 'Monatskalender'], ['todo', 'To-Do'], ['cal', 'Kalender (Termine)'], ['notes', 'Notizen']].map(([v, l]) => `<option value="${v}" ${adventCfg().place === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <p class="hint" style="margin:6px 0 10px">24 Päckchen mit kurzen Tipps (Tastenkürzel, Sicherheit, Lernhappen, Witz oder Rätsel). Öffnen lassen sich nur heute und vergangene Tage, geöffnet bleibt offen. Die andere Kachel ist nur so lange ausgeblendet.</p>
+        <div class="row"><label class="field" style="margin:0">Türchen ansehen <select id="sAdvPeek"><option value="">wählen …</option>${Array.from({ length: S.advent?.day || 0 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}</select></label><button class="btn" id="sAdvReset">Alle Türchen wieder schließen</button></div>
+        <div class="field" style="margin-top:14px">Weihnachtsschlitten fliegt zur vollen Stunde <button class="switch" id="sAdvSleigh" role="switch" aria-checked="${adventCfg().sleigh !== false}"></button></div>
+        <div class="field">Silvester-Feuerwerk und Neujahrsgruß <button class="switch" id="sAdvNye" role="switch" aria-checked="${adventCfg().nye !== false}"></button></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="sAdvSleighNow">Schlitten jetzt</button><button class="btn" id="sAdvFwNow">Feuerwerk testen</button></div>
+        <p class="hint" style="margin-top:8px">Feuerwerk an Silvester zur vollen Stunde und um Mitternacht mit Countdown, vom 1. bis 6. Januar um 9 und 12 Uhr mit Neujahrsgruß. Das AOK-Männchen trägt im Advent jeden Tag ein anderes Kostüm (abschaltbar unter AOK-Männchen, Deko).</p>
+      </div>
       <div><h4>Abfahrten</h4>
         <p class="hint" style="margin-bottom:10px">Haltestelle: <b id="sStopNow">${esc(st.transit?.name || S.extras?.transit?.stop?.name || 'Clausewitzstraße (Standard)')}</b></p>
         <div class="row"><input type="text" id="sStopQ" placeholder="Haltestelle suchen, z. B. Clausewitzstraße" style="flex:1;font:inherit;font-size:20px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><button class="btn" id="sStopGo">Suchen</button></div>
@@ -3852,6 +3905,14 @@ html[data-skin="fluid"] .clock.tick { animation: fluid-tick .8s var(--ease); }
       }
     };
     renderXmOv();
+    const putAdv = (patch) => { setSettings({ advent: Object.assign(adventCfg(), patch) }); };
+    scrim.querySelector('#sAdvMode').onchange = (e) => putAdv({ mode: e.target.value });
+    scrim.querySelector('#sAdvPlace').onchange = (e) => putAdv({ place: e.target.value });
+    scrim.querySelector('#sAdvPeek').onchange = (e) => { const d = +e.target.value; e.target.value = ''; if (d && d > (S.advent?.day || 0)) { alert(`Türchen ${d} ist noch zu. Nicht schummeln!`); return; } if (d && window.WBAdvent) { close(); setTimeout(() => WBAdvent.showDoor($('#overlayHost'), d), 250); } };
+    scrim.querySelector('#sAdvReset').onclick = () => { if (confirm('Alle Türchen des Adventskalenders wieder schließen?')) putAdv({ opened: [] }); };
+    for (const [id, key] of [['#sAdvSleigh', 'sleigh'], ['#sAdvNye', 'nye']]) { const b = scrim.querySelector(id); b.onclick = () => { const v = adventCfg()[key] === false; putAdv({ [key]: v }); b.setAttribute('aria-checked', v); }; }
+    scrim.querySelector('#sAdvSleighNow').onclick = () => { close(); setTimeout(() => window.WBAdvent?.sleigh(stage), 300); };
+    scrim.querySelector('#sAdvFwNow').onclick = () => { close(); setTimeout(() => window.WBAdvent?.fireworks(stage, { text: 'Guten Rutsch!', sub: 'Probe-Feuerwerk', secs: 10, low: document.documentElement.classList.contains('lowfx') }), 300); };
     scrim.querySelector('#sXmEdit').onclick = () => { close(); if (settings().xmas?.when === 'aus') putXm({ when: 'saison' }); setTimeout(() => xmas?.edit(stage), 200); };
     const putSnow = (patch) => { setSettings({ snow: Object.assign(snowCfg(), patch) }); snowTick(); };
     scrim.querySelector('#sSnowMode').onchange = (e) => putSnow({ mode: e.target.value });

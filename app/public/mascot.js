@@ -62,7 +62,8 @@
   function season(d = new Date()) {
     const m = d.getMonth() + 1, day = d.getDate();
     if (m === 10 && day >= 20) return 'kuerbis';
-    if (m === 12 && day <= 26) return 'nikolaus';
+    // Im Advent jeden Tag ein anderes Kostüm: Nikolausmütze, Rentiergeweih, Wichtelmütze (1.53)
+    if (m === 12 && day <= 26) return ['nikolaus', 'rentier', 'wichtel'][day % 3];
     if (m === 12 || m <= 2) return 'muetze';
     const y = d.getFullYear(), a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
     const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451);
@@ -74,6 +75,15 @@
   const DECO = {
     nikolaus: `<path d="M-1.05 -0.05 Q-0.75 -1.45 0.45 -1.55 Q1.3 -1.55 1.6 -0.7 Q1.1 -1.05 0.75 -0.85 Q0.98 -0.45 1.05 -0.05 Z" fill="#E0403A" ${OUT}/>
       <rect x="-1.18" y="-0.3" width="2.36" height="0.46" rx="0.23" fill="#FFFFFF" ${OUT}/><circle cx="1.6" cy="-0.68" r="0.27" fill="#FFFFFF" ${OUT}/>`,
+    rentier: `<path d="M-0.5 -0.75 Q-0.75 -1.35 -1.05 -1.85 M-0.78 -1.3 Q-1.2 -1.4 -1.45 -1.25 M-0.95 -1.62 Q-0.7 -1.95 -0.55 -2.1" stroke="#1B1410" stroke-width="0.3" fill="none" stroke-linecap="round"/>
+      <path d="M-0.5 -0.75 Q-0.75 -1.35 -1.05 -1.85 M-0.78 -1.3 Q-1.2 -1.4 -1.45 -1.25 M-0.95 -1.62 Q-0.7 -1.95 -0.55 -2.1" stroke="#9A6A3A" stroke-width="0.16" fill="none" stroke-linecap="round"/>
+      <path d="M0.5 -0.75 Q0.75 -1.35 1.05 -1.85 M0.78 -1.3 Q1.2 -1.4 1.45 -1.25 M0.95 -1.62 Q0.7 -1.95 0.55 -2.1" stroke="#1B1410" stroke-width="0.3" fill="none" stroke-linecap="round"/>
+      <path d="M0.5 -0.75 Q0.75 -1.35 1.05 -1.85 M0.78 -1.3 Q1.2 -1.4 1.45 -1.25 M0.95 -1.62 Q0.7 -1.95 0.55 -2.1" stroke="#9A6A3A" stroke-width="0.16" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-0.78" cy="-0.62" rx="0.3" ry="0.16" fill="#8B5A2B" ${OUT} transform="rotate(-25 -0.78 -0.62)"/><ellipse cx="0.78" cy="-0.62" rx="0.3" ry="0.16" fill="#8B5A2B" ${OUT} transform="rotate(25 0.78 -0.62)"/>`,
+    wichtel: `<path d="M-1.02 -0.1 Q-0.6 -1.2 0.2 -1.7 Q0.9 -2.05 1.55 -1.35 Q0.95 -1.5 0.75 -1.2 Q0.95 -0.6 1.02 -0.1 Z" fill="#2E8B3E" ${OUT}/>
+      <rect x="-1.14" y="-0.34" width="2.28" height="0.44" rx="0.2" fill="#E0403A" ${OUT}/>
+      <path d="M-0.8 -0.34 L-0.6 0.1 M-0.3 -0.34 L-0.1 0.1 M0.2 -0.34 L0.4 0.1 M0.7 -0.34 L0.9 0.1" stroke="#FFFFFF" stroke-width="0.12"/>
+      <circle cx="1.58" cy="-1.3" r="0.22" fill="#F2C94C" ${OUT}/>`,
     muetze: `<path d="M-1.02 0 Q-1.02 -1.3 0 -1.3 Q1.02 -1.3 1.02 0 Z" fill="#4A86E8" ${OUT}/>
       <path d="M-0.55 -1.12 L-0.55 -0.2 M0 -1.3 L0 -0.2 M0.55 -1.12 L0.55 -0.2" stroke="#2F62B8" stroke-width="0.12" fill="none"/>
       <rect x="-1.12" y="-0.32" width="2.24" height="0.46" rx="0.18" fill="#2F62B8" ${OUT}/><circle cx="0" cy="-1.38" r="0.3" fill="#FFFFFF" ${OUT}/>`,
