@@ -1,19 +1,13 @@
 {
-  "version": "1.53.0",
-  "notes": "Neu: Adventskalender „Geschenke-Regal“ mit 24 Päckchen. Steht ab dem 1. Advent bis zum 26. Dezember an der Stelle des Monatskalenders (einstellbar unter Einstellungen → Adventskalender und Silvester).",
+  "version": "1.54.0",
+  "notes": "Neu auf dem Desktop des Board-PCs: Verknüpfung „God's Eye View“ (3D-Globus mit Flugzeugen, Schiffen, Satelliten und Wetter in Echtzeit). Öffnet die offizielle Web-App app.godseyeview.ai im normalen Browser, nichts wird installiert.",
   "changes": [
-    "Neu: Adventskalender „Geschenke-Regal“ mit 24 Päckchen. Steht ab dem 1. Advent bis zum 26. Dezember an der Stelle des Monatskalenders (einstellbar unter Einstellungen → Adventskalender und Silvester).",
-    "Türchen öffnen sich nur per Antippen, und nur heute und vergangene Tage. Geöffnet bleibt offen, der Tipp ist jederzeit wieder lesbar. Das heutige Päckchen leuchtet golden.",
-    "Schummelschutz: Ob ein Türchen auf darf, entscheidet die echte Uhrzeit aus dem Internet, nicht die Uhr des PCs.",
-    "Hinter den Türchen: Tastenkürzel, Sicherheits-Tipps, Lernhappen, Witz und Rätsel (mit „Lösung zeigen“). Keine Personendaten.",
-    "Kleiner Adventskranz im Kalender: jeden Adventssonntag brennt eine Kerze mehr.",
-    "Weihnachtsschlitten fliegt im Advent zur vollen Stunde über das Board.",
-    "Silvester: Feuerwerk zur vollen Stunde und um Mitternacht mit Countdown, vom 1. bis 6. Januar Neujahrsgruß um 9 und 12 Uhr.",
-    "Das AOK-Männchen trägt im Advent jeden Tag ein anderes Kostüm: Nikolausmütze, Rentiergeweih oder Wichtelmütze."
+    "Neu auf dem Desktop des Board-PCs: Verknüpfung „God's Eye View“ (3D-Globus mit Flugzeugen, Schiffen, Satelliten und Wetter in Echtzeit). Öffnet die offizielle Web-App app.godseyeview.ai im normalen Browser, nichts wird installiert.",
+    "Die Verknüpfung wird nur einmal angelegt. Wer sie löscht, bekommt sie nicht zurück."
   ],
   "files": {
-    "changelog.json": "7b42747fb0414a4b4ad4afa61450ec7699cf0be258db87ed0990c95f8238aa0b",
-    "display.js": "8c1d2525ced556d8482c769a68fb9bd48b8cbc6adf67010c062387732adb02fa",
+    "changelog.json": "02930862fe3f5cd24eaa9a010cafb40ea213e395930a14ae4eb2c616a237b2f5",
+    "display.js": "fdb5d6035eefe7bfe3d8eda0739d84fc984515a1624fe301f3700ebe3825d108",
     "dwd.js": "6456ac4e1b64f1598e4e5b2756af06c0c33b119e9b9a70705afc4c3a6b683d47",
     "election.js": "b3432ff6400a9c93b7ae215a2f7c53bab88c32229e2a12886493c9975a575d09",
     "extras.js": "b0a86a05ff18ace4e0d31985b3545fbc2e09114651bb408dd2dbd935f9f719eb",
@@ -30,6 +24,6 @@
     "radar.js": "dab89d26d4029b72825200d34fede2b02e3f4acbd576d27420c6ee4514416ec2",
     "server.js": "8a7832e032e59f886e216d7e225e34db24bf9273599877a160b711fe70191377",
     "tunnel.js": "35dea1af9f6c63799555ff6c5caeda7c8509fcbfaf0e24a613d0548d54c7c5be",
-    "version.json": "54beb170cfa5a02c7f245f16878c823e2ee193dbee40ec177aea2b3493a4c330"
+    "version.json": "1072b4f7fa3c2d1fc2c59626d19db3ba28ce49d5f53c9886b1e796130570a5cc"
   }
 }

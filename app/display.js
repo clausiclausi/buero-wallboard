@@ -138,6 +138,16 @@ module.exports = function createDisplay({ ROOT, DATA, config, log, broadcast, of
       fs.writeFileSync(path.join(ROOT, 'Board beenden (Wartung).cmd'), off);
       const desk = path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop');
       try { fs.writeFileSync(path.join(desk, 'Wallboard anzeigen.cmd'), show); } catch (e) { log('Desktop-Symbol nicht angelegt', e.message); }
+      // God's Eye View (3D-Globus, offizielle gehostete Web-App): Verknüpfung einmalig anlegen.
+      // Wird sie gelöscht, kommt sie nicht wieder (Merker in data/).
+      try {
+        const mark = path.join(DATA, 'godseyeview-link');
+        if (!fs.existsSync(mark)) {
+          fs.writeFileSync(path.join(desk, "God's Eye View.url"), crlf('[InternetShortcut]\nURL=https://app.godseyeview.ai/\n'));
+          fs.writeFileSync(mark, new Date().toISOString());
+          log("Desktop-Verknüpfung God's Eye View angelegt");
+        }
+      } catch (e) { log("Verknüpfung God's Eye View nicht angelegt", e.message); }
       if (old !== ps1) {
         fs.writeFileSync(file, ps1);
         log('Wächter für die Anzeige aktualisiert, starte ihn neu');
